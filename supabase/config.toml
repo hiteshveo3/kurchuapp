@@ -1,0 +1,23 @@
+[functions.create-nowpayments-invoice]
+verify_jwt = true
+
+[functions.nowpayments-ipn]
+verify_jwt = false
+
+[functions.refresh-nowpayments-payment]
+verify_jwt = true
+
+[functions.ai-assistant]
+verify_jwt = true
+
+[functions.generate-proposal-draft]
+verify_jwt = true
+
+[functions.dispatch-notifications]
+verify_jwt = false
+
+[functions.generate-invoice-pdf]
+verify_jwt = true
+
+[functions.send-invoice]
+verify_jwt = true
