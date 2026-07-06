@@ -199,11 +199,14 @@ class AuthController extends ChangeNotifier {
   }
 
   Future<void> signOut() async {
-    _state = _state.copyWith(isBusy: true);
+    _state = const AuthState.unauthenticated(isBusy: true);
     notifyListeners();
-    await _repository.signOut();
-    _state = const AuthState.unauthenticated();
-    notifyListeners();
+    try {
+      await _repository.signOut();
+    } finally {
+      _state = const AuthState.unauthenticated();
+      notifyListeners();
+    }
   }
 
   Future<void> updateCurrentUser({

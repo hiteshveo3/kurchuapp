@@ -28,7 +28,7 @@ import '../../features/team/presentation/screens/team_management_screens.dart';
 import '../../features/tasks/presentation/screens/task_screens.dart';
 
 final appRouterProvider = Provider<GoRouter>((ref) {
-  final auth = ref.watch(authControllerProvider);
+  final auth = ref.read(authControllerProvider);
 
   return GoRouter(
     initialLocation: '/',
@@ -41,6 +41,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       if (authState.isChecking) return null;
 
       if (!authState.isAuthenticated) {
+        if (path == '/') return '/onboarding';
         return isPublicPath ? null : '/login';
       }
 
@@ -58,7 +59,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       return null;
     },
     routes: [
-      GoRoute(path: '/', builder: (context, state) => const SplashScreen()),
+      GoRoute(
+        path: '/',
+        builder: (context, state) =>
+            const Scaffold(backgroundColor: Colors.white),
+      ),
       GoRoute(
         path: '/onboarding',
         builder: (context, state) => const OnboardingScreen(),
@@ -82,7 +87,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: '/admin/dashboard',
-        builder: (context, state) => const AdminDashboardScreen(),
+        pageBuilder: (context, state) =>
+            const NoTransitionPage(child: AdminDashboardScreen()),
       ),
       GoRoute(
         path: '/sales',
@@ -90,7 +96,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: '/sales/dashboard',
-        builder: (context, state) => const SalesDashboardScreen(),
+        pageBuilder: (context, state) =>
+            const NoTransitionPage(child: SalesDashboardScreen()),
       ),
       GoRoute(
         path: '/client',
@@ -98,7 +105,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: '/client/dashboard',
-        builder: (context, state) => const ClientDashboardScreen(),
+        pageBuilder: (context, state) =>
+            const NoTransitionPage(child: ClientDashboardScreen()),
       ),
       GoRoute(
         path: '/partner',
@@ -106,7 +114,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: '/partner/dashboard',
-        builder: (context, state) => const PartnerDashboardScreen(),
+        pageBuilder: (context, state) =>
+            const NoTransitionPage(child: PartnerDashboardScreen()),
       ),
       GoRoute(
         path: '/team',
@@ -114,7 +123,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: '/team/dashboard',
-        builder: (context, state) => const TeamDashboardScreen(),
+        pageBuilder: (context, state) =>
+            const NoTransitionPage(child: TeamDashboardScreen()),
       ),
       GoRoute(
         path: '/settings',

@@ -21,9 +21,20 @@ class KCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final card = Container(
+    final innerContent = IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (accentColor != null) Container(width: 4, color: accentColor),
+          Expanded(
+            child: Padding(padding: padding, child: child),
+          ),
+        ],
+      ),
+    );
+
+    return Container(
       decoration: BoxDecoration(
-        color: AppColors.white,
         borderRadius: BorderRadius.circular(AppSpacing.cardRadius),
         border: Border.all(color: AppColors.borderGray),
         boxShadow: [
@@ -35,30 +46,17 @@ class KCard extends StatelessWidget {
         ],
       ),
       clipBehavior: Clip.antiAlias,
-      child: IntrinsicHeight(
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (accentColor != null) Container(width: 4, color: accentColor),
-            Expanded(
-              child: Padding(padding: padding, child: child),
-            ),
-          ],
-        ),
-      ),
-    );
-
-    if (onTap == null) return card;
-
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        hoverColor: hasHover
-            ? AppColors.lightBlue.withValues(alpha: 0.5)
-            : null,
-        borderRadius: BorderRadius.circular(AppSpacing.cardRadius),
-        child: card,
+      child: Material(
+        color: AppColors.white,
+        child: onTap == null
+            ? innerContent
+            : InkWell(
+                onTap: onTap,
+                hoverColor: hasHover
+                    ? AppColors.lightBlue.withValues(alpha: 0.5)
+                    : null,
+                child: innerContent,
+              ),
       ),
     );
   }

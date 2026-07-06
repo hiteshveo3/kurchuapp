@@ -1,5 +1,5 @@
-import '../../../core/services/in_app_notification_service.dart';
-import '../../../core/services/supabase_service.dart';
+import 'package:kurchu_app/core/services/in_app_notification_service.dart';
+import 'package:kurchu_app/core/services/supabase_service.dart';
 import '../domain/delivery_models.dart';
 
 class DeliveryRepository {

@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../../../app/router/route_guards.dart';
 import '../../../../app/theme/app_colors.dart';
@@ -102,21 +103,25 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   static const _slides = [
     _OnboardingData(
+      svgPath: 'assets/svgs/crm.svg',
       icon: Iconsax.profile_2user,
       title: 'CRM',
       text: 'Track leads, clients, proposals, and follow-ups.',
     ),
     _OnboardingData(
+      svgPath: 'assets/svgs/delivery.svg',
       icon: Iconsax.task_square,
       title: 'Delivery',
       text: 'Keep projects, milestones, files, and tasks together.',
     ),
     _OnboardingData(
+      svgPath: 'assets/svgs/messages.svg',
       icon: Iconsax.message,
       title: 'Messages',
       text: 'Move client and team communication into one audit trail.',
     ),
     _OnboardingData(
+      svgPath: 'assets/svgs/ai.svg',
       icon: Iconsax.cpu,
       title: 'AI',
       text: 'Prepare reviewed drafts for summaries, replies, and proposals.',
@@ -132,11 +137,26 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: const KAppBar(title: 'Welcome'),
-      body: Padding(
-        padding: const EdgeInsets.all(AppSpacing.md),
+      backgroundColor: AppColors.white,
+      body: SafeArea(
         child: Column(
           children: [
+            Align(
+              alignment: Alignment.topRight,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
+                child: TextButton(
+                  onPressed: () => context.go('/login'),
+                  child: Text(
+                    'Skip',
+                    style: AppTypography.body.copyWith(
+                      color: AppColors.mediumGray,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ),
+            ),
             Expanded(
               child: PageView.builder(
                 controller: _controller,
@@ -146,6 +166,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   final slide = _slides[index];
                   return Center(
                     child: _OnboardingCard(
+                      svgPath: slide.svgPath,
                       icon: slide.icon,
                       title: slide.title,
                       text: slide.text,
@@ -154,45 +175,50 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 },
               ),
             ),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                for (var i = 0; i < _slides.length; i++)
-                  AnimatedContainer(
-                    duration: const Duration(milliseconds: 180),
-                    width: i == _index ? 18 : 6,
-                    height: 6,
-                    margin: const EdgeInsets.symmetric(horizontal: 3),
-                    decoration: BoxDecoration(
-                      color: i == _index
-                          ? AppColors.primaryBlue
-                          : AppColors.borderGray,
-                      borderRadius: BorderRadius.circular(999),
-                    ),
+            Padding(
+              padding: const EdgeInsets.all(AppSpacing.xl),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Row(
+                    children: [
+                      for (var i = 0; i < _slides.length; i++)
+                        AnimatedContainer(
+                          duration: const Duration(milliseconds: 300),
+                          width: i == _index ? 24 : 8,
+                          height: 8,
+                          margin: const EdgeInsets.only(right: 6),
+                          decoration: BoxDecoration(
+                            color: i == _index
+                                ? AppColors.primaryBlue
+                                : AppColors.borderGray,
+                            borderRadius: BorderRadius.circular(999),
+                          ),
+                        ),
+                    ],
                   ),
-              ],
+                  FloatingActionButton(
+                    backgroundColor: AppColors.primaryBlue,
+                    elevation: 0,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    onPressed: () {
+                      if (_index == _slides.length - 1) {
+                        context.go('/login');
+                      } else {
+                        _controller.nextPage(
+                          duration: const Duration(milliseconds: 300),
+                          curve: Curves.easeOut,
+                        );
+                      }
+                    },
+                    child: const Icon(Iconsax.arrow_right_1, color: AppColors.white),
+                  ),
+                ],
+              ),
             ),
-            const SizedBox(height: AppSpacing.xl),
-            KButton(
-              label: _index == _slides.length - 1 ? 'Log In' : 'Next',
-              icon: Iconsax.arrow_right,
-              onTap: () {
-                if (_index == _slides.length - 1) {
-                  context.go('/login');
-                  return;
-                }
-                _controller.nextPage(
-                  duration: const Duration(milliseconds: 220),
-                  curve: Curves.easeOut,
-                );
-              },
-            ),
-            const SizedBox(height: AppSpacing.sm),
-            KButton(
-              label: 'Create Account',
-              type: KButtonType.secondary,
-              onTap: () => context.go('/register'),
-            ),
+            const SizedBox(height: AppSpacing.md),
           ],
         ),
       ),
@@ -225,84 +251,155 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     final authState = auth.state;
 
     return Scaffold(
-      appBar: const KAppBar(title: 'Log In', showBack: true),
-      body: Form(
-        key: _formKey,
-        child: ListView(
-          padding: const EdgeInsets.all(AppSpacing.md),
-          children: [
-            KTextField(
-              label: 'Email',
-              hint: 'name@company.com',
-              controller: _emailController,
-              validator: Validators.email,
-              leadingIcon: Iconsax.sms,
-              keyboardType: TextInputType.emailAddress,
-            ),
-            const SizedBox(height: AppSpacing.md),
-            KTextField(
-              label: 'Password',
-              hint: 'Enter password',
-              controller: _passwordController,
-              validator: (value) =>
-                  Validators.required(value, label: 'Password'),
-              leadingIcon: Iconsax.lock,
-              obscureText: true,
-            ),
-            const SizedBox(height: AppSpacing.md),
-            Align(
-              alignment: Alignment.centerRight,
-              child: TextButton(
-                onPressed: authState.isBusy
-                    ? null
-                    : () => context.push('/forgot-password'),
-                child: Text(
-                  'Forgot password?',
-                  style: AppTypography.body.copyWith(
-                    color: AppColors.primaryBlue,
-                    fontWeight: FontWeight.w500,
-                  ),
+      backgroundColor: AppColors.lightGray,
+      body: SafeArea(
+        child: Form(
+          key: _formKey,
+          child: Center(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(AppSpacing.xl),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 420),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Center(
+                      child: Image.asset(
+                        'assets/appicon.png',
+                        width: 96,
+                        height: 96,
+                        fit: BoxFit.contain,
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.xl),
+                    Text(
+                      'Welcome Back',
+                      textAlign: TextAlign.center,
+                      style: AppTypography.display.copyWith(
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.xs),
+                    Text(
+                      'Sign in to continue to Kurchu',
+                      textAlign: TextAlign.center,
+                      style: AppTypography.body.copyWith(
+                        color: AppColors.mediumGray,
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.xxl),
+                    Container(
+                      decoration: BoxDecoration(
+                        color: AppColors.white,
+                        borderRadius: BorderRadius.circular(24),
+                        boxShadow: [
+                          BoxShadow(
+                            color: AppColors.darkNavy.withOpacity(0.04),
+                            blurRadius: 24,
+                            offset: const Offset(0, 8),
+                          ),
+                        ],
+                      ),
+                      padding: const EdgeInsets.all(AppSpacing.xl),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          KTextField(
+                            label: 'Email Address',
+                            hint: 'name@company.com',
+                            controller: _emailController,
+                            validator: Validators.email,
+                            leadingIcon: Iconsax.sms,
+                            keyboardType: TextInputType.emailAddress,
+                          ),
+                          const SizedBox(height: AppSpacing.lg),
+                          KTextField(
+                            label: 'Password',
+                            hint: 'Enter your password',
+                            controller: _passwordController,
+                            validator: (value) =>
+                                Validators.required(value, label: 'Password'),
+                            leadingIcon: Iconsax.lock,
+                            obscureText: true,
+                          ),
+                          const SizedBox(height: AppSpacing.xs),
+                          Align(
+                            alignment: Alignment.centerRight,
+                            child: TextButton(
+                              onPressed: authState.isBusy
+                                  ? null
+                                  : () => context.push('/forgot-password'),
+                              style: TextButton.styleFrom(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: AppSpacing.xs,
+                                  vertical: AppSpacing.sm,
+                                ),
+                                minimumSize: Size.zero,
+                                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                              ),
+                              child: Text(
+                                'Forgot password?',
+                                style: AppTypography.body.copyWith(
+                                  color: AppColors.primaryBlue,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: AppSpacing.lg),
+                          KButton(
+                            label: 'Log In',
+                            icon: Iconsax.login,
+                            isLoading: authState.isBusy,
+                            onTap: () async {
+                              if (!(_formKey.currentState?.validate() ?? false)) return;
+                              final success = await ref
+                                  .read(authControllerProvider)
+                                  .signInWithEmail(
+                                    email: _emailController.text,
+                                    password: _passwordController.text,
+                                    fallbackRole: UserRole.client,
+                                  );
+                              if (!context.mounted) return;
+                              if (!success) {
+                                _showMessage(
+                                  context,
+                                  ref.read(authControllerProvider).state.message,
+                                );
+                              }
+                            },
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.xxl),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text(
+                          "Don't have an account? ",
+                          style: AppTypography.body.copyWith(
+                            color: AppColors.mediumGray,
+                          ),
+                        ),
+                        GestureDetector(
+                          onTap: authState.isBusy ? null : () => context.go('/register'),
+                          child: Text(
+                            'Create one',
+                            style: AppTypography.body.copyWith(
+                              color: AppColors.primaryBlue,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
                 ),
               ),
             ),
-            const SizedBox(height: AppSpacing.lg),
-            KButton(
-              label: 'Log In',
-              icon: Iconsax.login,
-              isLoading: authState.isBusy,
-              onTap: () async {
-                if (!(_formKey.currentState?.validate() ?? false)) return;
-                final success = await ref
-                    .read(authControllerProvider)
-                    .signInWithEmail(
-                      email: _emailController.text,
-                      password: _passwordController.text,
-                      fallbackRole: UserRole.client,
-                    );
-                if (!context.mounted) return;
-                if (success) {
-                  final role = ref
-                      .read(authControllerProvider)
-                      .state
-                      .user!
-                      .role;
-                  context.go(role.dashboardRoute);
-                } else {
-                  _showMessage(
-                    context,
-                    ref.read(authControllerProvider).state.message,
-                  );
-                }
-              },
-            ),
-            const SizedBox(height: AppSpacing.sm),
-            KButton(
-              label: 'Create Account',
-              icon: Iconsax.user_add,
-              type: KButtonType.secondary,
-              onTap: authState.isBusy ? null : () => context.go('/register'),
-            ),
-          ],
+          ),
         ),
       ),
     );
@@ -355,192 +452,255 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     final authState = ref.watch(authControllerProvider).state;
 
     return Scaffold(
-      appBar: const KAppBar(title: 'Create Account', showBack: true),
-      body: Form(
-        key: _formKey,
-        child: ListView(
-          padding: const EdgeInsets.all(AppSpacing.md),
-          children: [
-            _RoleSelector(
-              title: 'Account Type',
-              selectedRole: _role,
-              roles: const [UserRole.client, UserRole.referralPartner],
-              onChanged: (role) => setState(() => _role = role),
-            ),
-            const SizedBox(height: AppSpacing.md),
-            _RegisterPhotoCard(
-              file: _avatarFile,
-              onPick: authState.isBusy ? null : _pickAvatar,
-            ),
-            const SizedBox(height: AppSpacing.md),
-            KTextField(
-              label: 'Full Name',
-              hint: 'Your name',
-              controller: _nameController,
-              validator: (value) =>
-                  Validators.required(value, label: 'Full name'),
-              leadingIcon: Iconsax.user,
-            ),
-            const SizedBox(height: AppSpacing.md),
-            KTextField(
-              label: 'Email',
-              hint: 'name@company.com',
-              controller: _emailController,
-              validator: Validators.email,
-              leadingIcon: Iconsax.sms,
-              keyboardType: TextInputType.emailAddress,
-            ),
-            const SizedBox(height: AppSpacing.md),
-            KTextField(
-              label: 'Phone',
-              hint: '+1 555 000 0000',
-              controller: _phoneController,
-              validator: (value) => Validators.required(value, label: 'Phone'),
-              leadingIcon: Iconsax.call,
-              keyboardType: TextInputType.phone,
-            ),
-            const SizedBox(height: AppSpacing.md),
-            KTextField(
-              label: 'Password',
-              hint: 'Create password',
-              controller: _passwordController,
-              validator: (value) =>
-                  Validators.required(value, label: 'Password'),
-              leadingIcon: Iconsax.lock,
-              obscureText: true,
-            ),
-            const SizedBox(height: AppSpacing.md),
-            KTextField(
-              label: 'City',
-              hint: 'Karachi',
-              controller: _cityController,
-              validator: (value) => Validators.required(value, label: 'City'),
-              leadingIcon: Iconsax.location,
-              keyboardType: TextInputType.streetAddress,
-            ),
-            const SizedBox(height: AppSpacing.md),
-            KTextField(
-              label: 'Business / Company',
-              hint: 'Your brand or company name',
-              controller: _companyController,
-              validator: _role == UserRole.client
-                  ? (value) =>
-                        Validators.required(value, label: 'Business name')
-                  : null,
-              leadingIcon: Iconsax.building,
-            ),
-            const SizedBox(height: AppSpacing.md),
-            KTextField(
-              label: 'Website or Social Link',
-              hint: 'https://example.com or Instagram page',
-              controller: _websiteController,
-              leadingIcon: Iconsax.global,
-              keyboardType: TextInputType.url,
-            ),
-            const SizedBox(height: AppSpacing.md),
-            _RegisterDropdown(
-              label: 'Preferred Contact',
-              icon: Iconsax.messages_2,
-              value: _preferredContact,
-              values: const ['WhatsApp', 'Email', 'Phone Call'],
-              onChanged: (value) => setState(() => _preferredContact = value),
-            ),
-            const SizedBox(height: AppSpacing.md),
-            if (_role == UserRole.client)
-              _CustomerOnboardingFields(
-                serviceController: _serviceInterestController,
-                briefController: _projectBriefController,
-                budgetRange: _budgetRange,
-                onBudgetChanged: (value) => setState(() {
-                  _budgetRange = value;
-                }),
-              )
-            else
-              _PartnerOnboardingFields(
-                audienceController: _audienceController,
-                payoutMethod: _payoutMethod,
-                onPayoutChanged: (value) => setState(() {
-                  _payoutMethod = value;
-                }),
+      backgroundColor: AppColors.lightGray,
+      body: SafeArea(
+        child: Form(
+          key: _formKey,
+          child: Center(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(AppSpacing.xl),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 500),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Center(
+                      child: Image.asset(
+                        'assets/appicon.png',
+                        width: 80,
+                        height: 80,
+                        fit: BoxFit.contain,
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.lg),
+                    Text(
+                      'Join Kurchu',
+                      textAlign: TextAlign.center,
+                      style: AppTypography.display.copyWith(
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.xs),
+                    Text(
+                      'Create an account to get started',
+                      textAlign: TextAlign.center,
+                      style: AppTypography.body.copyWith(
+                        color: AppColors.mediumGray,
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.xxl),
+                    Container(
+                      decoration: BoxDecoration(
+                        color: AppColors.white,
+                        borderRadius: BorderRadius.circular(24),
+                        boxShadow: [
+                          BoxShadow(
+                            color: AppColors.darkNavy.withOpacity(0.04),
+                            blurRadius: 24,
+                            offset: const Offset(0, 8),
+                          ),
+                        ],
+                      ),
+                      padding: const EdgeInsets.all(AppSpacing.xl),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          _RoleSelector(
+                            title: 'Account Type',
+                            selectedRole: _role,
+                            roles: const [UserRole.client, UserRole.referralPartner],
+                            onChanged: (role) => setState(() => _role = role),
+                          ),
+                          const SizedBox(height: AppSpacing.md),
+                          _RegisterPhotoCard(
+                            file: _avatarFile,
+                            onPick: authState.isBusy ? null : _pickAvatar,
+                          ),
+                          const SizedBox(height: AppSpacing.md),
+                          KTextField(
+                            label: 'Full Name',
+                            hint: 'Your name',
+                            controller: _nameController,
+                            validator: (value) =>
+                                Validators.required(value, label: 'Full name'),
+                            leadingIcon: Iconsax.user,
+                          ),
+                          const SizedBox(height: AppSpacing.md),
+                          KTextField(
+                            label: 'Email Address',
+                            hint: 'name@company.com',
+                            controller: _emailController,
+                            validator: Validators.email,
+                            leadingIcon: Iconsax.sms,
+                            keyboardType: TextInputType.emailAddress,
+                          ),
+                          const SizedBox(height: AppSpacing.md),
+                          KTextField(
+                            label: 'Phone',
+                            hint: '+1 555 000 0000',
+                            controller: _phoneController,
+                            validator: (value) => Validators.required(value, label: 'Phone'),
+                            leadingIcon: Iconsax.call,
+                            keyboardType: TextInputType.phone,
+                          ),
+                          const SizedBox(height: AppSpacing.md),
+                          KTextField(
+                            label: 'Password',
+                            hint: 'Create password',
+                            controller: _passwordController,
+                            validator: (value) =>
+                                Validators.required(value, label: 'Password'),
+                            leadingIcon: Iconsax.lock,
+                            obscureText: true,
+                          ),
+                          const SizedBox(height: AppSpacing.md),
+                          KTextField(
+                            label: 'City',
+                            hint: 'Karachi',
+                            controller: _cityController,
+                            validator: (value) => Validators.required(value, label: 'City'),
+                            leadingIcon: Iconsax.location,
+                            keyboardType: TextInputType.streetAddress,
+                          ),
+                          const SizedBox(height: AppSpacing.md),
+                          KTextField(
+                            label: 'Business / Company',
+                            hint: 'Your brand or company name',
+                            controller: _companyController,
+                            validator: _role == UserRole.client
+                                ? (value) =>
+                                      Validators.required(value, label: 'Business name')
+                                : null,
+                            leadingIcon: Iconsax.building,
+                          ),
+                          const SizedBox(height: AppSpacing.md),
+                          KTextField(
+                            label: 'Website or Social Link',
+                            hint: 'https://example.com or Instagram page',
+                            controller: _websiteController,
+                            leadingIcon: Iconsax.global,
+                            keyboardType: TextInputType.url,
+                          ),
+                          const SizedBox(height: AppSpacing.md),
+                          _RegisterDropdown(
+                            label: 'Preferred Contact',
+                            icon: Iconsax.messages_2,
+                            value: _preferredContact,
+                            values: const ['WhatsApp', 'Email', 'Phone Call'],
+                            onChanged: (value) => setState(() => _preferredContact = value),
+                          ),
+                          const SizedBox(height: AppSpacing.md),
+                          if (_role == UserRole.client)
+                            _CustomerOnboardingFields(
+                              serviceController: _serviceInterestController,
+                              briefController: _projectBriefController,
+                              budgetRange: _budgetRange,
+                              onBudgetChanged: (value) => setState(() {
+                                _budgetRange = value;
+                              }),
+                            )
+                          else
+                            _PartnerOnboardingFields(
+                              audienceController: _audienceController,
+                              payoutMethod: _payoutMethod,
+                              onPayoutChanged: (value) => setState(() {
+                                _payoutMethod = value;
+                              }),
+                            ),
+                          const SizedBox(height: AppSpacing.xl),
+                          KButton(
+                            label: _role == UserRole.client
+                                ? 'Register as Customer'
+                                : 'Register as Partner',
+                            icon: Iconsax.user_add,
+                            isLoading: authState.isBusy,
+                            onTap: () async {
+                              if (!(_formKey.currentState?.validate() ?? false)) return;
+                              if (_avatarFile == null) {
+                                _showMessage(context, 'Add a profile photo to continue.');
+                                return;
+                              }
+                              final success = await ref
+                                  .read(authControllerProvider)
+                                  .register(
+                                    name: _nameController.text,
+                                    email: _emailController.text,
+                                    password: _passwordController.text,
+                                    phone: _phoneController.text,
+                                    role: _role,
+                                    city: _cityController.text,
+                                    companyName: _companyController.text,
+                                    websiteUrl: _websiteController.text,
+                                    serviceInterest: _serviceInterestController.text,
+                                    budgetRange: _budgetRange,
+                                    projectBrief: _projectBriefController.text,
+                                    preferredContact: _preferredContact,
+                                    audienceDescription: _audienceController.text,
+                                    preferredPayoutMethod: _payoutMethod,
+                                  );
+                              if (!context.mounted) return;
+                              if (success) {
+                                final user = ref.read(authControllerProvider).state.user;
+                                if (user != null && _avatarFile != null) {
+                                  try {
+                                    final url = await ref
+                                        .read(settingsRepositoryProvider)
+                                        .uploadProfileAvatar(user: user, file: _avatarFile!);
+                                    await ref
+                                        .read(authControllerProvider)
+                                        .updateCurrentUser(
+                                          name: user.name,
+                                          email: user.email,
+                                          phone: user.phone,
+                                          avatarUrl: url,
+                                        );
+                                  } catch (_) {
+                                    if (!context.mounted) return;
+                                    _showMessage(
+                                      context,
+                                      'Account created. Add your photo from Profile Settings.',
+                                    );
+                                  }
+                                }
+                              } else {
+                                _showMessage(
+                                  context,
+                                  ref.read(authControllerProvider).state.message,
+                                );
+                              }
+                            },
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.xxl),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text(
+                          "Already have an account? ",
+                          style: AppTypography.body.copyWith(
+                            color: AppColors.mediumGray,
+                          ),
+                        ),
+                        GestureDetector(
+                          onTap: authState.isBusy ? null : () => context.go('/login'),
+                          child: Text(
+                            'Log in',
+                            style: AppTypography.body.copyWith(
+                              color: AppColors.primaryBlue,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
               ),
-            const SizedBox(height: AppSpacing.xl),
-            KButton(
-              label: _role == UserRole.client
-                  ? 'Register as Customer'
-                  : 'Register as Partner',
-              icon: Iconsax.user_add,
-              isLoading: authState.isBusy,
-              onTap: () async {
-                if (!(_formKey.currentState?.validate() ?? false)) return;
-                if (_avatarFile == null) {
-                  _showMessage(context, 'Add a profile photo to continue.');
-                  return;
-                }
-                final success = await ref
-                    .read(authControllerProvider)
-                    .register(
-                      name: _nameController.text,
-                      email: _emailController.text,
-                      password: _passwordController.text,
-                      phone: _phoneController.text,
-                      role: _role,
-                      city: _cityController.text,
-                      companyName: _companyController.text,
-                      websiteUrl: _websiteController.text,
-                      serviceInterest: _serviceInterestController.text,
-                      budgetRange: _budgetRange,
-                      projectBrief: _projectBriefController.text,
-                      preferredContact: _preferredContact,
-                      audienceDescription: _audienceController.text,
-                      preferredPayoutMethod: _payoutMethod,
-                    );
-                if (!context.mounted) return;
-                if (success) {
-                  final user = ref.read(authControllerProvider).state.user;
-                  if (user != null && _avatarFile != null) {
-                    try {
-                      final url = await ref
-                          .read(settingsRepositoryProvider)
-                          .uploadProfileAvatar(user: user, file: _avatarFile!);
-                      await ref
-                          .read(authControllerProvider)
-                          .updateCurrentUser(
-                            name: user.name,
-                            email: user.email,
-                            phone: user.phone,
-                            avatarUrl: url,
-                          );
-                    } catch (_) {
-                      if (!context.mounted) return;
-                      _showMessage(
-                        context,
-                        'Account created. Add your photo from Profile Settings.',
-                      );
-                    }
-                  }
-                  if (!context.mounted) return;
-                  final role = ref
-                      .read(authControllerProvider)
-                      .state
-                      .user!
-                      .role;
-                  context.go(role.dashboardRoute);
-                } else {
-                  _showMessage(
-                    context,
-                    ref.read(authControllerProvider).state.message,
-                  );
-                }
-              },
             ),
-            const SizedBox(height: AppSpacing.sm),
-            KButton(
-              label: 'Already have an account',
-              icon: Iconsax.login,
-              type: KButtonType.ghost,
-              onTap: authState.isBusy ? null : () => context.go('/login'),
-            ),
-          ],
+          ),
         ),
       ),
     );
@@ -795,44 +955,112 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
     final authState = ref.watch(authControllerProvider).state;
 
     return Scaffold(
-      appBar: const KAppBar(title: 'Reset Password', showBack: true),
-      body: Form(
-        key: _formKey,
-        child: ListView(
-          padding: const EdgeInsets.all(AppSpacing.md),
-          children: [
-            KCard(
-              child: Text(
-                'Enter your account email and Kurchu will send a password reset link.',
-                style: AppTypography.body.copyWith(color: AppColors.mediumGray),
+      backgroundColor: AppColors.lightGray,
+      body: SafeArea(
+        child: Form(
+          key: _formKey,
+          child: Center(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(AppSpacing.xl),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 420),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Center(
+                      child: Image.asset(
+                        'assets/appicon.png',
+                        width: 96,
+                        height: 96,
+                        fit: BoxFit.contain,
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.xl),
+                    Text(
+                      'Reset Password',
+                      textAlign: TextAlign.center,
+                      style: AppTypography.display.copyWith(
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.sm),
+                    Text(
+                      'Enter your account email and Kurchu will send a password reset link.',
+                      textAlign: TextAlign.center,
+                      style: AppTypography.body.copyWith(color: AppColors.mediumGray),
+                    ),
+                    const SizedBox(height: AppSpacing.xl),
+                    Container(
+                      decoration: BoxDecoration(
+                        color: AppColors.white,
+                        borderRadius: BorderRadius.circular(24),
+                        boxShadow: [
+                          BoxShadow(
+                            color: AppColors.darkNavy.withOpacity(0.04),
+                            blurRadius: 24,
+                            offset: const Offset(0, 8),
+                          ),
+                        ],
+                      ),
+                      padding: const EdgeInsets.all(AppSpacing.xl),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          KTextField(
+                            label: 'Email',
+                            hint: 'name@company.com',
+                            controller: _emailController,
+                            validator: Validators.email,
+                            leadingIcon: Iconsax.sms,
+                          ),
+                          const SizedBox(height: AppSpacing.xl),
+                          KButton(
+                            label: 'Send Reset Link',
+                            isLoading: authState.isBusy,
+                            onTap: () async {
+                              if (!(_formKey.currentState?.validate() ?? false)) return;
+                              final success = await ref
+                                  .read(authControllerProvider)
+                                  .resetPassword(_emailController.text);
+                              if (!context.mounted) return;
+                              _showMessage(
+                                context,
+                                ref.read(authControllerProvider).state.message,
+                              );
+                              if (success) context.go('/login');
+                            },
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.xxl),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text(
+                          "Remember your password? ",
+                          style: AppTypography.body.copyWith(
+                            color: AppColors.mediumGray,
+                          ),
+                        ),
+                        GestureDetector(
+                          onTap: authState.isBusy ? null : () => context.go('/login'),
+                          child: Text(
+                            'Log in',
+                            style: AppTypography.body.copyWith(
+                              color: AppColors.primaryBlue,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
               ),
             ),
-            const SizedBox(height: AppSpacing.md),
-            KTextField(
-              label: 'Email',
-              hint: 'name@company.com',
-              controller: _emailController,
-              validator: Validators.email,
-              leadingIcon: Iconsax.sms,
-            ),
-            const SizedBox(height: AppSpacing.xl),
-            KButton(
-              label: 'Send Reset Link',
-              isLoading: authState.isBusy,
-              onTap: () async {
-                if (!(_formKey.currentState?.validate() ?? false)) return;
-                final success = await ref
-                    .read(authControllerProvider)
-                    .resetPassword(_emailController.text);
-                if (!context.mounted) return;
-                _showMessage(
-                  context,
-                  ref.read(authControllerProvider).state.message,
-                );
-                if (success) context.go('/login');
-              },
-            ),
-          ],
+          ),
         ),
       ),
     );
@@ -1073,39 +1301,61 @@ class _RoleChip extends StatelessWidget {
 
 class _OnboardingCard extends StatelessWidget {
   const _OnboardingCard({
+    required this.svgPath,
     required this.icon,
     required this.title,
     required this.text,
   });
 
+  final String svgPath;
   final IconData icon;
   final String title;
   final String text;
 
   @override
   Widget build(BuildContext context) {
-    return KCard(
+    return SingleChildScrollView(
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Container(
-            width: 72,
-            height: 72,
-            decoration: BoxDecoration(
-              color: AppColors.lightBlue,
-              borderRadius: BorderRadius.circular(18),
-            ),
-            child: Icon(icon, color: AppColors.primaryBlue, size: 32),
+          SizedBox(
+          height: 250,
+          child: SvgPicture.asset(
+            svgPath,
+            fit: BoxFit.contain,
+            placeholderBuilder: (context) {
+              return Container(
+                width: 120,
+                height: 120,
+                decoration: const BoxDecoration(
+                  color: AppColors.lightBlue,
+                  shape: BoxShape.circle,
+                ),
+                alignment: Alignment.center,
+                child: Icon(icon, color: AppColors.primaryBlue, size: 48),
+              );
+            },
           ),
-          const SizedBox(height: AppSpacing.lg),
-          Text(title, textAlign: TextAlign.center, style: AppTypography.title),
-          const SizedBox(height: AppSpacing.xs),
-          Text(
+        ),
+        const SizedBox(height: AppSpacing.xxl),
+        Text(
+          title,
+          textAlign: TextAlign.center,
+          style: AppTypography.display.copyWith(fontWeight: FontWeight.bold),
+        ),
+        const SizedBox(height: AppSpacing.md),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
+          child: Text(
             text,
             textAlign: TextAlign.center,
-            style: AppTypography.body.copyWith(color: AppColors.mediumGray),
+            style: AppTypography.body.copyWith(
+              color: AppColors.mediumGray,
+              fontSize: 16,
+            ),
           ),
-        ],
+        ),
+      ],
       ),
     );
   }
@@ -1113,11 +1363,13 @@ class _OnboardingCard extends StatelessWidget {
 
 class _OnboardingData {
   const _OnboardingData({
+    required this.svgPath,
     required this.icon,
     required this.title,
     required this.text,
   });
 
+  final String svgPath;
   final IconData icon;
   final String title;
   final String text;
